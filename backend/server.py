@@ -200,7 +200,32 @@ Only return valid JSON, no additional text. Be as accurate as possible with the 
             response_text = response_text[:-3]
         response_text = response_text.strip()
         
-        result = json.loads(response_text)
+        # Handle non-JSON responses from AI
+        if not response_text or not response_text.startswith("{"):
+            logger.warning(f"AI returned non-JSON response: {response_text}")
+            # Return default values for unrecognizable images
+            return {
+                "food_name": "Unidentified Food Item",
+                "calories": 200.0,
+                "protein": 10.0,
+                "carbs": 20.0,
+                "fat": 8.0,
+                "portion_info": "1 serving (estimated)"
+            }
+        
+        try:
+            result = json.loads(response_text)
+        except json.JSONDecodeError as json_error:
+            logger.warning(f"JSON parsing failed: {json_error}. Response: {response_text}")
+            # Return default values for parsing errors
+            return {
+                "food_name": "Unidentified Food Item",
+                "calories": 200.0,
+                "protein": 10.0,
+                "carbs": 20.0,
+                "fat": 8.0,
+                "portion_info": "1 serving (estimated)"
+            }
         
         return {
             "food_name": result.get("food_name", "Unknown Food"),
