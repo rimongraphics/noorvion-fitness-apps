@@ -170,7 +170,8 @@ async def analyze_food_image(image_base64: str) -> dict:
         
         # Create message with image
         message = UserMessage(
-            text="""Analyze this food image and provide nutritional information in EXACTLY this JSON format:
+            text="""You MUST analyze this food image and respond with ONLY valid JSON in this exact format:
+
 {
     "food_name": "name of the food",
     "calories": 450,
@@ -180,7 +181,13 @@ async def analyze_food_image(image_base64: str) -> dict:
     "portion_info": "1 bowl / 200g"
 }
 
-Only return valid JSON, no additional text. Be as accurate as possible with the nutritional values.""",
+CRITICAL REQUIREMENTS:
+- Return ONLY the JSON object, no other text
+- If you cannot identify the food, still return JSON with "Unidentified Food" as food_name
+- All numeric values must be numbers, not strings
+- Do not include explanations, markdown, or any text outside the JSON
+
+Even for unclear images, provide your best estimate in the required JSON format.""",
             file_contents=[image_content]
         )
         
